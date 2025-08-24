@@ -1,0 +1,7 @@
+sqlalchemy
+psycopg2-binary
+fastapi
+uvicorn
+python-multipart
+pytesseract
+Pillow

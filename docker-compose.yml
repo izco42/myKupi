@@ -1,0 +1,46 @@
+
+services:
+  user_service:
+    build: ./user_service
+    container_name: user_service
+    ports:
+      - "8000:8000"
+    volumes:
+      - sqlite_data:/app/data  
+    depends_on:
+      - sqlite_web
+  sqlite_web:
+    image: coleifer/sqlite-web
+    container_name: sqlite_web
+    ports:
+      - "8080:8080" # SQLite Web UI
+    volumes:
+      - sqlite_data:/data  
+    command: sqlite_web /data/mydb.sqlite3 --host 0.0.0.0 --port 8080
+
+  prefect:
+    build: ./prefect
+    container_name: prefect
+    ports:
+      - "4200:4200"  # Prefect UI
+    volumes:
+      - prefect_data:/root/.prefect   
+    environment:
+      - PREFECT_ORION_UI_PORT=4200
+      - PREFECT_API_URL=http://127.0.0.1:4200/api
+      # - PREFECT_API_URL=http://prefect:4200/api
+      - MLFLOW_TRACKING_URI=http://mlflow:5000  
+    depends_on:
+      - mlflow
+  mlflow:
+    build: ./mlflow   
+    container_name: mlflow
+    ports:
+      - "5000:5000" # MLflow UI
+    volumes:
+      - mlruns:/mlruns 
+
+volumes:
+  sqlite_data:
+  prefect_data:
+  mlruns:
