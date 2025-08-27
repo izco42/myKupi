@@ -1,4 +1,4 @@
-from services.metrics import get_customer_metrics
+from services.metrics import get_customer_metrics , save_cluster_metrics
 from schemas.metrics import MetricsPayload
 from fastapi import APIRouter, HTTPException, Depends
 from core.db import get_db
@@ -22,11 +22,17 @@ async def metrics(days: int = 30, db: Session = Depends(get_db)):
 
 
 @router.post("/metrics", response_model=dict)
-async def post_metrics(payload: MetricsPayload):
+async def post_metrics(payload: MetricsPayload , db: Session = Depends(get_db)):
 
     print("Received payload for coupon sending:")
     print(payload)
     
+    try:
+        save_cluster_metrics(db, payload.dict())
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error saving cluster metrics: {str(e)}")
+    
+
     return {"status": "success", "message": "Payload received and processed."}
 
 

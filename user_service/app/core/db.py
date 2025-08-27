@@ -1,4 +1,4 @@
-from sqlalchemy import create_engine, func
+from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, declarative_base
 
 DATABASE_URL = "sqlite:///./data/mydb.sqlite3"
@@ -16,7 +16,9 @@ def init_db():
     
     from models.user import User
     from models.ticket import Ticket
-
+    from models.metrics import ClusterMetrics
+    from models.coupon import Coupon
+    
     Base.metadata.create_all(bind=engine)
 
 def get_db():
