@@ -39,7 +39,6 @@ def get_customer_metrics(db: Session, days: int = 30):
         
     return result
 
-
 """
 El payload recibido en el endpoint POST es de la forma:
 users = [
@@ -81,5 +80,14 @@ def save_cluster_metrics(db: Session, cluster_metrics: dict):
         db.add(record)
     db.commit()
 
+def delete_all_cluster_metrics(db: Session):
+    from models.metrics import ClusterMetrics
+    try:
+        deleted = db.query(ClusterMetrics).delete()
+        db.commit()
+        print(f"Deleted {deleted} cluster metrics records.")
+    except Exception as e:
+        db.rollback()
+        print(f"Error deleting cluster metrics: {e}")
 
 

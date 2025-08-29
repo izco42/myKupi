@@ -47,6 +47,15 @@ def create_coupon(db: Session, coupon_data: dict):
         db.add(coupon)
     db.commit()
 
+def invalidate_all_coupons(db: Session):
+    try:
+        updated_rows = db.query(Coupon).filter(Coupon.is_valid == True).update({"is_valid": False, "updated_at": datetime.now(timezone.utc)})
+        db.commit()
+        print(f"Invalidated {updated_rows} coupons.")
+    except Exception as e:
+        db.rollback()
+        print(f"Error invalidating coupons: {e}")
+
 
 
 

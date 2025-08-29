@@ -1,5 +1,5 @@
-from services.metrics import get_customer_metrics , save_cluster_metrics
-from services.coupon import create_coupon
+from services.metrics import get_customer_metrics , save_cluster_metrics , delete_all_cluster_metrics
+from services.coupon import create_coupon, invalidate_all_coupons
 from schemas.metrics import MetricsPayload
 from fastapi import APIRouter, HTTPException, Depends
 from core.db import get_db
@@ -21,28 +21,34 @@ async def metrics(days: int = 30, db: Session = Depends(get_db)):
     
     return metrics
 
-
-
-# agregar marcar como no validos todos los cupones actuales antes de crear los nuevos
-
-#agregar campo a la tabla de metricas , por defecto se insertan como vigentes
-
-# pero antes de insertar los nuevos se marcan como no vigentes todos los anteriores
-
-
 @router.post("/metrics", response_model=dict)
 async def post_metrics(payload: MetricsPayload , db: Session = Depends(get_db)):
-    
+
+    #liberamos metricas actuales
+    try:
+        delete_all_cluster_metrics(db)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error deleting existing cluster metrics: {str(e)}")
+
+    #guardamos las metricas del nuevo payload
     try:
         save_cluster_metrics(db, payload.dict())
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Error saving cluster metrics: {str(e)}")
-    
+
+    #invalidamos todos los cupones actuales
+    try:
+        invalidate_all_coupons(db)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error invalidating existing coupons: {str(e)}")
+
+    #creamos los nuevos cupones
     try:
         create_coupon(db, payload.dict())
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Error creating coupons: {str(e)}")
 
+    #enviamos los cupones via telegram
 
     return {"status": "success", "message": "Payload received and processed."}
 
