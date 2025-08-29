@@ -9,13 +9,12 @@ def train_kmeans(df, n_clusters=3, random_state=42):
 
         n_samples = len(df)
 
-        if n_samples < 4:
+        if n_samples < n_clusters:
             n_clusters = n_samples
             print(f"Pocos datos: usando n_clusters={n_clusters}")
-        
 
         print(f"Entrenando KMeans con n_clusters={n_clusters}, random_state={random_state} y {n_samples} muestras")
-    
+
         # Entrenamiento del modelo
         kmeans = KMeans(n_clusters=n_clusters, random_state=random_state)
         labels = kmeans.fit_predict(df)
@@ -26,7 +25,7 @@ def train_kmeans(df, n_clusters=3, random_state=42):
             sil_score = silhouette_score(df, labels)
         else:
             sil_score = None
-            
+
         # Distribución de tamaño de clusters
         unique, counts = np.unique(labels, return_counts=True)
         cluster_sizes = dict(zip(unique, counts))
@@ -34,7 +33,7 @@ def train_kmeans(df, n_clusters=3, random_state=42):
         print(f"Inertia: {inertia}")
         print(f"Silhouette score: {sil_score}")
         print(f"Cluster sizes: {cluster_sizes}")
-        
+
         return {
             "model": kmeans,
             "labels": labels,
@@ -43,6 +42,7 @@ def train_kmeans(df, n_clusters=3, random_state=42):
             "cluster_sizes": cluster_sizes,
             "min_cluster_size": min_cluster_size,
             "data": df,
+            "n_samples": n_samples,
         }
     except Exception as e:
         print(f"Error en train_kmeans: {e}")

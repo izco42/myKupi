@@ -14,7 +14,7 @@ class Coupon(Base):
     updated_at = Column(DateTime, nullable=False, default=lambda: datetime.now(timezone.utc))
     incentive_percentage = Column(Float, nullable=False)
     used_at = Column(DateTime, nullable=True, default=None)
-
+    amount = Column(Float, nullable=True, default=None)
 """
 El payload recibido en el endpoint POST es de la forma:
 users = [

@@ -29,6 +29,7 @@ def register_kmeans(results, experiment_name="KMeansClustering"):
             if results["silhouette"] is not None:
                 mlflow.log_metric("silhouette", float(results["silhouette"]))
             mlflow.log_metric("min_cluster_size", float(results["min_cluster_size"]))
+            mlflow.log_metric("n_samples", int(results["n_samples"]))
             for cluster, size in results["cluster_sizes"].items():
                 mlflow.log_metric(f"cluster_{int(cluster)}_size", float(size))
 
