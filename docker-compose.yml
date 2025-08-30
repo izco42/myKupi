@@ -40,6 +40,15 @@ services:
     volumes:
       - mlruns:/mlruns 
 
+  bot_telegram:
+    build: ./bot_telegram
+    container_name: bot_telegram
+    ports:
+      - "8001:8000"  
+    environment:
+      - TELEGRAM_BOT_TOKEN=aqui_va_tu_token
+    depends_on:
+      - user_service
 volumes:
   sqlite_data:
   prefect_data:
