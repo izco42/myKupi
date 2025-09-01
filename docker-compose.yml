@@ -5,6 +5,8 @@ services:
     container_name: user_service
     ports:
       - "8000:8000"
+    environment:
+      - TELEGRAM_BOT_TOKEN=aqui_va_tu_token
     volumes:
       - sqlite_data:/app/data  
     depends_on:

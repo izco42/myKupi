@@ -1,7 +1,12 @@
 from sqlalchemy.orm import Session
 from models.coupon import Coupon
+from models.user import User
 from datetime import datetime, timedelta, timezone
+import os
+import requests
 import uuid
+import qrcode
+from io import BytesIO
 
 """
 data recibida es de la forma:
@@ -43,8 +48,8 @@ def create_coupon(db: Session, coupon_data: dict):
             )
 
             print(f"Creating coupon: {coupon.code} for phone: {phone} with amount: {coupon.amount}")
-            
-        db.add(coupon)
+            db.add(coupon)
+
     db.commit()
 
 def invalidate_all_coupons(db: Session):
@@ -55,6 +60,67 @@ def invalidate_all_coupons(db: Session):
     except Exception as e:
         db.rollback()
         print(f"Error invalidating coupons: {e}")
+
+def send_coupon_via_telegram(db: Session):
+
+
+    TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
+    if not TOKEN:
+        print("No se encontró TELEGRAM_BOT_TOKEN en las variables de entorno.")
+        return
+    # Recupera todos los cupones válidos y no usados
+    coupons = db.query(Coupon).filter(Coupon.is_valid == True, Coupon.used_at == None).all()
+    for coupon in coupons:
+        # Busca el usuario por teléfono
+        user = db.query(User).filter(User.phone == coupon.phone).first()
+        if not user or not user.telegram_id:
+            print(f"Usuario con teléfono {coupon.phone} no tiene telegram_id registrado.")
+            continue
+
+        message = (
+            f"🎁 ¡Tienes un nuevo cupón!\n"
+            f"🔑 Código: {coupon.code}\n"
+            f"🎟️ Obtén un {int(coupon.percentage_off * 100)}% de descuento si tu compra supera ${coupon.amount:.2f}\n"
+            f"📅 Válido hasta: {coupon.expiration_date}\n\n"
+            f"Usa el código o escanea el qr en tu próxima compra antes de la fecha de expiración."
+        )
+
+        # Genera la imagen QR con el código del cupón
+        qr_obj = qrcode.QRCode(
+            version=1,
+            error_correction=qrcode.constants.ERROR_CORRECT_H,
+            box_size=10, 
+            border=4,
+        )
+        qr_obj.add_data(coupon.code)
+        qr_obj.make(fit=True)
+        img = qr_obj.make_image(fill_color="#1E90FF", back_color="white")  # Verde moderno
+        qr_bytes = BytesIO()
+        img.save(qr_bytes, format='PNG')
+        qr_bytes.seek(0)
+        # qr_bytes ahora contiene la imagen lista para enviar por Telegram
+
+        # Enviar la imagen QR junto con el mensaje usando sendPhoto
+        photo_url = f"https://api.telegram.org/bot{TOKEN}/sendPhoto"
+        photo_payload = {
+            "chat_id": user.telegram_id,
+            "caption": message
+        }
+        files = {"photo": (f"coupon_{coupon.code}.png", qr_bytes, "image/png")}
+        try:
+            response = requests.post(photo_url, data=photo_payload, files=files, timeout=5)
+            if response.status_code == 200:
+                print(f"Mensaje y QR enviados a {user.full_name} ({user.phone})")
+            else:
+                print(f"Error enviando QR a {user.phone}: {response.text}")
+        except Exception as e:
+            print(f"Excepción enviando QR a {user.phone}: {e}")
+
+
+
+
+
+
 
 
 

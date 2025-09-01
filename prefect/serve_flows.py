@@ -14,7 +14,7 @@ if __name__ == "__main__":
         name="predict-deployment",
         tags=["prediction"],
         description="Predicción del modelo",
-        parameters={"days": 30 , "number_of_coupons": 3 , "expiration_days": 4 , "percentage_off": .40, "incentive_percentage": .80},
+        parameters={"days": 30 , "number_of_coupons": 2 , "expiration_days": 4 , "percentage_off": .40, "incentive_percentage": .80},
     )
 
     serve(train_deploy, predict_deploy, pause_on_shutdown=True)

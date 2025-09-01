@@ -5,3 +5,5 @@ uvicorn
 python-multipart
 pytesseract
 Pillow
+requests
+qrcode

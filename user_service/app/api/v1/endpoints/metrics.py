@@ -1,5 +1,5 @@
 from services.metrics import get_customer_metrics , save_cluster_metrics , delete_all_cluster_metrics
-from services.coupon import create_coupon, invalidate_all_coupons
+from services.coupon import create_coupon, invalidate_all_coupons , send_coupon_via_telegram
 from schemas.metrics import MetricsPayload
 from fastapi import APIRouter, HTTPException, Depends
 from core.db import get_db
@@ -49,6 +49,10 @@ async def post_metrics(payload: MetricsPayload , db: Session = Depends(get_db)):
         raise HTTPException(status_code=500, detail=f"Error creating coupons: {str(e)}")
 
     #enviamos los cupones via telegram
+    try:
+        send_coupon_via_telegram(db)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error sending coupons via Telegram: {str(e)}")
 
     return {"status": "success", "message": "Payload received and processed."}
 
