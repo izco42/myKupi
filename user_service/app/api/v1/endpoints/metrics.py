@@ -1,5 +1,5 @@
 from services.metrics import get_customer_metrics , save_cluster_metrics , delete_all_cluster_metrics
-from services.coupon import create_coupon, invalidate_all_coupons , send_coupon_via_telegram
+from services.coupon import create_coupon, invalidate_all_coupons , send_coupon_via_telegram , delete_invalid_coupons
 from schemas.metrics import MetricsPayload
 from fastapi import APIRouter, HTTPException, Depends
 from core.db import get_db
@@ -41,6 +41,13 @@ async def post_metrics(payload: MetricsPayload , db: Session = Depends(get_db)):
         invalidate_all_coupons(db)
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Error invalidating existing coupons: {str(e)}")
+    
+
+    #borramos los cupones invalidos
+    try:
+        delete_invalid_coupons(db)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error deleting invalid coupons: {str(e)}")
 
     #creamos los nuevos cupones
     try:

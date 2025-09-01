@@ -61,9 +61,16 @@ def invalidate_all_coupons(db: Session):
         db.rollback()
         print(f"Error invalidating coupons: {e}")
 
+def delete_invalid_coupons(db: Session):
+    try:
+        deleted_rows = db.query(Coupon).filter(Coupon.is_valid == False).delete()
+        db.commit()
+        print(f"Deleted {deleted_rows} invalid coupons.")
+    except Exception as e:
+        db.rollback()
+        print(f"Error deleting invalid coupons: {e}")
+
 def send_coupon_via_telegram(db: Session):
-
-
     TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
     if not TOKEN:
         print("No se encontró TELEGRAM_BOT_TOKEN en las variables de entorno.")
