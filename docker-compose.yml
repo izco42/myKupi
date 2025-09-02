@@ -11,6 +11,15 @@ services:
       - sqlite_data:/app/data  
     depends_on:
       - sqlite_web
+  kupi:
+    build: ./kupi
+    container_name: kupi
+    ports:
+      - "8081:80"
+    environment:
+      - NODE_ENV=production
+    depends_on:
+      - user_service
   sqlite_web:
     image: coleifer/sqlite-web
     container_name: sqlite_web
