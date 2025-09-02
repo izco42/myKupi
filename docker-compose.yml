@@ -6,7 +6,7 @@ services:
     ports:
       - "8000:8000"
     environment:
-      - TELEGRAM_BOT_TOKEN=8146629587:AAEuRtbEvWWKmqHoKoyY_9TOERXzP8-baDU
+      - TELEGRAM_BOT_TOKEN=token
     volumes:
       - sqlite_data:/app/data  
     depends_on:
@@ -48,7 +48,7 @@ services:
     ports:
       - "8001:8000"  
     environment:
-      - TELEGRAM_BOT_TOKEN=8146629587:AAEuRtbEvWWKmqHoKoyY_9TOERXzP8-baDU
+      - TELEGRAM_BOT_TOKEN=token
     depends_on:
       - user_service
 volumes:
