@@ -2,7 +2,7 @@ import api from './axios';
 
 export async function redeemCoupon(code: string, phone: string) {
   try {
-    const response = await api.post('/coupon', {
+    const response = await api.post('/coupons/coupon', {
       code,
       phone
     });
@@ -14,7 +14,7 @@ export async function redeemCoupon(code: string, phone: string) {
 
 export async function undoRedeemCoupon(code: string, phone: string) {
   try {
-    const response = await api.post('/coupon/undo', {
+    const response = await api.post('/coupons/coupon/undo', {
       code,
       phone
     });
