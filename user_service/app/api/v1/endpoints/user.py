@@ -19,7 +19,7 @@ async def read_ticket(phone: str = Form(...), full_name: str = Form(...), telegr
         db.rollback()
         error_str = str(e)
         if ("UNIQUE constraint failed: users.phone" in error_str) or ("UNIQUE constraint failed: users.telegram_id" in error_str):
-            raise HTTPException(status_code=400, detail="Todo en orden , ya estas registrado .")
+            raise HTTPException(status_code=400, detail="Todo en orden, ya estas registrado .")
         raise HTTPException(status_code=400, detail=f"Database error: {error_str}")
     userResponse = UserResponse(received_phone=user.phone, full_name=user.full_name)
     print(userResponse)

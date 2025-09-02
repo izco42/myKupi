@@ -123,9 +123,39 @@ def send_coupon_via_telegram(db: Session):
         except Exception as e:
             print(f"Excepción enviando QR a {user.phone}: {e}")
 
+def redeem_coupon(db: Session, code: str, phone: str):
+    coupon = db.query(Coupon).filter(Coupon.code == code, Coupon.phone == phone).first()
+    if not coupon:
+        raise ValueError("Cupón no encontrado.")
+    if not coupon.is_valid:
+        raise ValueError("Cupón no es válido.")
 
+    try:
+        coupon.is_valid = False
+        coupon.used_at = datetime.now(timezone.utc)
+        coupon.updated_at = datetime.now(timezone.utc)
+        db.commit()
+        return "Cupón ha sido usado exitosamente."
+    except Exception as e:
+        db.rollback()
+        raise ValueError(f"Error al utilizar el cupón: {e}")
 
+def undo_redeem_coupon(db: Session, code: str, phone: str):
+    coupon = db.query(Coupon).filter(Coupon.code == code, Coupon.phone == phone).first()
+    if not coupon:
+        raise ValueError("Cupón no encontrado.")
+    if coupon.used_at is None:
+        raise ValueError("Cupón no ha sido usado aún.")
 
+    try:
+        coupon.is_valid = True
+        coupon.used_at = None
+        coupon.updated_at = datetime.now(timezone.utc)
+        db.commit()
+        return "Cupón ha sido restaurado a válido."
+    except Exception as e:
+        db.rollback()
+        raise ValueError(f"Error al restaurar el cupón: {e}")
 
 
 
