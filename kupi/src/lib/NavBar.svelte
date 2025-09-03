@@ -5,6 +5,7 @@
 <script lang="ts">
   import { onMount, onDestroy } from "svelte";
   import { location, push } from "svelte-spa-router";
+  export let navScale = 1.5;
   import User from "../assets/User.svelte";
   import Ticket from "../assets/Ticket.svelte";
   import Coupon from "../assets/Coupon.svelte";
@@ -37,6 +38,7 @@
 
 <nav
   class="btn-group preset-outlined-surface-200-800 flex flex-col p-2 items-start w-auto navbar-box"
+  style="transform: scale({navScale});"
 >
   <button
     type="button"
@@ -81,7 +83,7 @@
 <style>
   .navbar-box {
     position: fixed;
-    left: 0;
+    left: 5rem;
     top: 50%;
     transform: translateY(-50%);
     margin-left: 1rem;

@@ -2,22 +2,58 @@
   import ZoomScan from "../assets/ZoomScan.svelte";
   import Cancel from "../assets/Cancel.svelte";
   import { redeemCoupon, undoRedeemCoupon } from "../services/coupons";
+  import Snackbar from "../lib/Snackbar.svelte";
   export let message = "Panel de Cupones";
   let selectedTab = "redeem";
+
+  // Atajos de teclado para tabs (F4 y F5)
+  function handleTabKeydown(e: KeyboardEvent) {
+    if (e.key === "F4") {
+      e.preventDefault();
+      selectedTab = "redeem";
+    } else if (e.key === "F5") {
+      e.preventDefault();
+      selectedTab = "undo";
+    } else if (e.key === "F12") {
+      e.preventDefault();
+      if (selectedTab === "redeem") {
+        handleRedeem();
+      } else if (selectedTab === "undo") {
+        handleUndoRedeem();
+      }
+    }
+  }
+
+  import { onMount, onDestroy } from "svelte";
+  onMount(() => {
+    window.addEventListener("keydown", handleTabKeydown);
+  });
+  onDestroy(() => {
+    window.removeEventListener("keydown", handleTabKeydown);
+  });
   export let panelScale = 1.3; //tamaño del panel
 
   // Variables y función para el formulario de canje
   let code = "";
   let phone = "";
+
   let redeemMessage = "";
   let redeemError = "";
+  let snackbarText = "";
+  let snackbarColor = "green";
+  let snackbarShow = false;
 
   async function handleRedeem() {
     redeemMessage = "";
     redeemError = "";
+    snackbarShow = false;
+    await tick();
     try {
       const result = await redeemCoupon(code, phone);
       redeemMessage = result.message || "Cupón canjeado correctamente.";
+      snackbarText = redeemMessage;
+      snackbarColor = "var(--color-success-600, #16a34a)";
+      snackbarShow = true;
       code = "";
       phone = "";
     } catch (err) {
@@ -26,6 +62,9 @@
       } else {
         redeemError = "Error al canjear el cupón.";
       }
+      snackbarText = redeemError;
+      snackbarColor = "var(--color-error-600, #dc2626)";
+      snackbarShow = true;
     }
   }
 
@@ -33,12 +72,19 @@
   let undoRedeemMessage = "";
   let undoRedeemError = "";
 
+  import { tick } from "svelte";
+
   async function handleUndoRedeem() {
     undoRedeemMessage = "";
     undoRedeemError = "";
+    snackbarShow = false;
+    await tick();
     try {
       const result = await undoRedeemCoupon(code, phone);
       undoRedeemMessage = result.message || "Canje cancelado correctamente.";
+      snackbarText = undoRedeemMessage;
+      snackbarColor = "var(--color-success-600, #16a34a)";
+      snackbarShow = true;
       code = "";
       phone = "";
     } catch (err) {
@@ -47,57 +93,58 @@
       } else {
         undoRedeemError = "Error al cancelar el canje.";
       }
+      snackbarText = undoRedeemError;
+      snackbarColor = "var(--color-error-600, #dc2626)";
+      snackbarShow = true;
     }
   }
 
+  let codeInputRef: HTMLInputElement | null = null;
+  $: if (selectedTab && codeInputRef) {
+    codeInputRef.focus();
+  }
 </script>
 
+<Snackbar
+  text={snackbarText}
+  color={snackbarColor}
+  show={snackbarShow}
+  duration={3000}
+/>
 <div
-  class="flex flex-col items-center justify-center min-h-screen py-8 overflow-auto"
+  class="flex flex-row items-center justify-center min-h-screen py-8 overflow-auto gap-12 ml-75"
   style="transform: scale({panelScale});"
 >
-  <div
-    class="w-full max-w-2xl mb-8 p-6 border-4 border-dotted border-neutral-500 rounded-xl bg-white flex flex-col items-center"
-  >
-    <h1 class="text-4xl font-bold">{message}</h1>
-    <p class="mt-4 text-2xl text-neutral-700">
-      Realiza canjes y cancelaciones de cupones
-    </p>
-  </div>
 
   <div class="mt-12 w-full max-w-2xl">
-    <div class="flex justify-center border-b-2 mb-8 gap-8">
+  <div class="flex justify-center border-b-2 mb-8 gap-8">
       <button
-        class="flex items-center gap-3 px-6 py-3 text-2xl focus:outline-none transition-colors border-b-4 rounded-t"
-        class:selected={selectedTab === "redeem"}
+        class={`flex items-center gap-3 px-6 py-3 text-2xl rounded-t focus:outline-none transition-colors border-b-4 font-semibold shadow-sm ${selectedTab === "redeem" ? "bg-purple-700 text-white border-purple-700" : "bg-transparent text-neutral-500 border-transparent"}`}
         on:click={() => (selectedTab = "redeem")}
-        style="border-color: {selectedTab === 'redeem'
-          ? '#2563eb'
-          : 'transparent'}; color: {selectedTab === 'redeem'
-          ? '#2563eb'
-          : '#6b7280'}"
       >
         <ZoomScan className="w-8 h-8" />
         <span>Canjear cupón</span>
+        <span
+          class={`ml-3 px-2 py-1 rounded text-xs font-mono shadow ${selectedTab === "redeem" ? "bg-purple-900 text-white" : "bg-gray-200 text-gray-700"}`}
+          >F4</span
+        >
       </button>
       <button
-        class="flex items-center gap-3 px-6 py-3 text-2xl focus:outline-none transition-colors border-b-4 rounded-t"
-        class:selected={selectedTab === "undo"}
+        class={`flex items-center gap-3 px-6 py-3 text-2xl rounded-t focus:outline-none transition-colors border-b-4 font-semibold shadow-sm ${selectedTab === "undo" ? "bg-yellow-400 text-white border-yellow-500" : "bg-transparent text-neutral-500 border-transparent"}`}
         on:click={() => (selectedTab = "undo")}
-        style="border-color: {selectedTab === 'undo'
-          ? '#dc2626'
-          : 'transparent'}; color: {selectedTab === 'undo'
-          ? '#dc2626'
-          : '#6b7280'}"
       >
         <Cancel className="w-8 h-8" />
         <span>Cancelar canje</span>
+        <span
+          class={`ml-3 px-2 py-1 rounded text-xs font-mono shadow ${selectedTab === "undo" ? "bg-yellow-600 text-white" : "bg-gray-200 text-gray-700"}`}
+          >F5</span
+        >
       </button>
     </div>
 
     {#if selectedTab === "redeem"}
       <form
-        class="p-8 border-2 rounded-xl bg-neutral-50 text-xl flex flex-col gap-6 items-center w-full"
+        class="p-8 border border-neutral-300 rounded-2xl bg-white/80 backdrop-blur text-xl flex flex-col gap-6 items-center w-full shadow-md"
         on:submit|preventDefault={handleRedeem}
       >
         <div class="w-full flex flex-col gap-2">
@@ -110,6 +157,8 @@
             bind:value={code}
             required
             class="border border-neutral-400 rounded px-4 py-2 text-lg bg-white focus:outline-none focus:border-neutral-700"
+            bind:this={codeInputRef}
+            autofocus
           />
         </div>
         <div class="w-full flex flex-col gap-2">
@@ -126,19 +175,19 @@
         </div>
         <button
           type="submit"
-          class="mt-4 px-6 py-3 bg-neutral-800 text-white rounded-lg text-xl font-bold hover:bg-neutral-900 transition"
-          >Canjear</button
+          class="mt-4 px-6 py-3 bg-purple-700 text-white rounded-xl text-xl font-bold shadow hover:bg-purple-800 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-purple-400 flex items-center gap-2"
         >
-        {#if redeemMessage}
-          <div class="mt-4 text-lg text-green-600">{redeemMessage}</div>
-        {/if}
-        {#if redeemError}
-          <div class="mt-4 text-lg text-red-600">{redeemError}</div>
-        {/if}
+          Canjear
+          <span
+            class="ml-3 px-2 py-1 rounded text-xs font-mono shadow bg-purple-900 text-white"
+            >F12</span
+          >
+        </button>
+        <!-- Mensajes eliminados, ahora solo se usa Snackbar -->
       </form>
     {:else if selectedTab === "undo"}
       <form
-        class="p-8 border-2 rounded-xl bg-neutral-50 text-xl flex flex-col gap-6 items-center w-full"
+        class="p-8 border border-neutral-300 rounded-2xl bg-white/80 backdrop-blur text-xl flex flex-col gap-6 items-center w-full shadow-md"
         on:submit|preventDefault={handleUndoRedeem}
       >
         <div class="w-full flex flex-col gap-2">
@@ -151,6 +200,8 @@
             bind:value={code}
             required
             class="border border-neutral-400 rounded px-4 py-2 text-lg bg-white focus:outline-none focus:border-neutral-700"
+            bind:this={codeInputRef}
+            autofocus
           />
         </div>
         <div class="w-full flex flex-col gap-2">
@@ -167,16 +218,45 @@
         </div>
         <button
           type="submit"
-          class="mt-4 px-6 py-3 bg-neutral-800 text-white rounded-lg text-xl font-bold hover:bg-neutral-900 transition"
-          >Canjear</button
+          class="mt-4 px-6 py-3 bg-yellow-500 text-white rounded-xl text-xl font-bold shadow hover:bg-yellow-600 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-purple-400 flex items-center gap-2"
         >
-        {#if undoRedeemMessage}
-          <div class="mt-4 text-lg text-green-600">{undoRedeemMessage}</div>
-        {/if}
-        {#if redeemError}
-          <div class="mt-4 text-lg text-red-600">{undoRedeemError}</div>
-        {/if}
+          Confirmar
+          <span
+            class="ml-3 px-2 py-1 rounded text-xs font-mono shadow bg-yellow-600 text-white"
+            >F12</span
+          >
+        </button>
+        <!-- Mensajes eliminados, ahora solo se usa Snackbar -->
       </form>
     {/if}
   </div>
+
+
+    <div
+      class="w-full max-w-2xl mb-8 p-6 border-0 rounded-2xl bg-white shadow-xl flex flex-col items-center mt-32"
+      style="border: 1px solid #e5e7eb;"
+    >
+      <h1 class="text-2xl font-semibold text-neutral-800 mb-2 tracking-tight">Panel de Cupones</h1>
+      <div class="w-full flex flex-col items-center gap-2 mt-2">
+        <div class="text-sm text-neutral-600 mb-2">Acciones rápidas y atajos disponibles:</div>
+        <div class="grid grid-cols-3 gap-6 w-full">
+          <div class="flex flex-col items-center p-3 rounded-xl bg-neutral-50 border border-neutral-200 shadow-sm">
+            <span class="px-2 py-1 rounded text-xs font-mono bg-neutral-200 text-neutral-700 border border-neutral-300 mb-1">F4</span>
+            <span class="font-semibold text-sm text-neutral-800 mb-1">Canjear</span>
+            <span class="text-xs text-neutral-600 text-center">Usa el cupón y este perderá su validez. Verifica que se cumplen las condiciones antes de aplicarlo.</span>
+          </div>
+          <div class="flex flex-col items-center p-3 rounded-xl bg-neutral-50 border border-neutral-200 shadow-sm">
+            <span class="px-2 py-1 rounded text-xs font-mono bg-neutral-200 text-neutral-700 border border-neutral-300 mb-1">F5</span>
+            <span class="font-semibold text-sm text-neutral-800 mb-1">Cancelar</span>
+            <span class="text-xs text-neutral-600 text-center">Devuelve la validez inmediatamente a un cupón dentro del periodo de vigencia. Úselo si canjeó por error.</span>
+          </div>
+          <div class="flex flex-col items-center p-3 rounded-xl bg-neutral-50 border border-neutral-200 shadow-sm">
+            <span class="px-2 py-1 rounded text-xs font-mono bg-neutral-200 text-neutral-700 border border-neutral-300 mb-1">F12</span>
+            <span class="font-semibold text-sm text-neutral-800 mb-1">Enviar</span>
+            <span class="text-xs text-neutral-600 text-center">Envía el formulario actual. Aplica la acción seleccionada de forma inmediata.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
 </div>
