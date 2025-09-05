@@ -20,6 +20,7 @@
     "vite": "^7.1.2"
   },
   "dependencies": {
+    "@lucide/svelte": "^0.542.0",
     "@tailwindcss/vite": "^4.1.12",
     "axios": "^1.11.0",
     "svelte-spa-router": "^4.0.1",

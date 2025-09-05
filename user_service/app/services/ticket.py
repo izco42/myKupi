@@ -29,3 +29,4 @@ def create_ticket(phone: str, folio: str, total: float, db: Session):
     db.commit()
     db.refresh(ticket)
     return ticket
+

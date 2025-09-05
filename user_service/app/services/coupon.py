@@ -158,8 +158,18 @@ def undo_redeem_coupon(db: Session, code: str, phone: str):
         raise ValueError(f"Error al restaurar el cupón: {e}")
 
 
+def get_coupon(db: Session, code: str, phone: str):
+    try:
+        coupon = db.query(Coupon).filter(Coupon.code == code, Coupon.phone == phone).first()
+        return coupon
+    except Exception as e:
+        raise ValueError(f"Error al obtener el cupón: {e}")
 
 
-
-
-
+def get_all_coupons(db: Session):
+    try:
+        coupons = db.query(Coupon).all()
+        return coupons
+    except Exception as e:
+        raise ValueError(f"Error al obtener los cupones: {e}")
+    

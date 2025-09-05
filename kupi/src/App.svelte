@@ -2,13 +2,13 @@
   import NavBar from './lib/NavBar.svelte';
   import Router from 'svelte-spa-router';
   import Coupons from './pages/Coupons.svelte';
-  import Pagina1 from './pages/Pagina1.svelte';
-  import Pagina2 from './pages/Pagina2.svelte';
+  import Tickets from './pages/Tickets.svelte';
+  import Clientes from './pages/Clientes.svelte';
 
   const routes = {
     '/': Coupons,
-    '/pagina1': Pagina1,
-    '/pagina2': Pagina2
+    '/tickets': Tickets,
+    '/clientes': Clientes
   };
 </script>
 

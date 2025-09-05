@@ -1,5 +1,5 @@
 <!-- // Importamos 'location' y 'push' desde svelte-spa-router:
-  // - location: es una store reactiva que contiene la ruta actual (ejemplo: '/pagina1').
+  // - location: es una store reactiva que contiene la ruta actual (ejemplo: '/tickets').
   // - push: es una función que nos permite navegar a otra ruta programáticamente. -->
 
 <script lang="ts">
@@ -21,10 +21,10 @@
       push("/");
     } else if (e.key === "F2") {
       e.preventDefault();
-      push("/pagina1");
+      push("/tickets");
     } else if (e.key === "F3") {
       e.preventDefault();
-      push("/pagina2");
+      push("/clientes");
     } // agregar más atajos según sea necesario
   }
 
@@ -54,26 +54,26 @@
 
   <button
     type="button"
-    class="btn grid grid-cols-[1fr_auto] items-center w-full {current === '/pagina1' ? 'bg-secondary-500 text-white' : 'hover:preset-tonal'}"
-    on:click={() => push("/pagina1")}
+    class="btn grid grid-cols-[1fr_auto] items-center w-full {current === '/tickets' ? 'bg-secondary-500 text-white' : 'hover:preset-tonal'}"
+    on:click={() => push("/tickets")}
   >
     <div class="flex items-center min-w-[110px]">
-      <Ticket className={`w-5 h-5 mr-2 ${current === "/pagina1" ? "text-white" : ""}`} />
+      <Ticket className={`w-5 h-5 mr-2 ${current === "/tickets" ? "text-white" : ""}`} />
       Tickets
     </div>
-    <span class="ml-2 px-2 py-1 rounded text-xs font-mono bg-gray-200 text-gray-700 {current === '/pagina1' ? 'bg-secondary-700 text-white' : ''}">F2</span>
+    <span class="ml-2 px-2 py-1 rounded text-xs font-mono bg-gray-200 text-gray-700 {current === '/tickets' ? 'bg-secondary-700 text-white' : ''}">F2</span>
   </button>
 
   <button
     type="button"
-    class="btn grid grid-cols-[1fr_auto] items-center w-full {current === '/pagina2' ? 'bg-secondary-500 text-white' : 'hover:preset-tonal'}"
-    on:click={() => push("/pagina2")}
+    class="btn grid grid-cols-[1fr_auto] items-center w-full {current === '/clientes' ? 'bg-secondary-500 text-white' : 'hover:preset-tonal'}"
+    on:click={() => push("/clientes")}
   >
     <div class="flex items-center min-w-[110px]">
-      <User className={`w-5 h-5 mr-2 ${current === "/pagina2" ? "text-white" : ""}`} />
+      <User className={`w-5 h-5 mr-2 ${current === "/clientes" ? "text-white" : ""}`} />
       Clientes
     </div>
-    <span class="ml-2 px-2 py-1 rounded text-xs font-mono bg-gray-200 text-gray-700 {current === '/pagina2' ? 'bg-secondary-700 text-white' : ''}">F3</span>
+    <span class="ml-2 px-2 py-1 rounded text-xs font-mono bg-gray-200 text-gray-700 {current === '/clientes' ? 'bg-secondary-700 text-white' : ''}">F3</span>
   </button>
 
 

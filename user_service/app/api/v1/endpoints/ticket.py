@@ -51,3 +51,37 @@ async def ticket(phone: str = Form(...), ticket: UploadFile = File(...), db: Ses
     print(response)
 
     return response
+
+@router.post("/ticket/manual", response_model=TicketResponse)
+async def ticket_manual(phone: str = Form(...), folio: str = Form(...), total: float = Form(...), db: Session = Depends(get_db)):
+    phone_clean = phone.strip()
+    if not phone_clean.isdigit() or len(phone_clean) != 10:
+        raise HTTPException(status_code=400, detail="Phone number must be exactly 10 digits, no spaces or other characters.")
+    
+    folio_clean = folio.strip()
+    if not folio_clean:
+        raise HTTPException(status_code=400, detail="Folio cannot be empty.")
+    
+    if total is None or total <= 0:
+        raise HTTPException(status_code=400, detail="Total amount must be a positive number.")
+    
+    try:
+        new_ticket = create_ticket(phone_clean, folio_clean, total, db)
+    except Exception as e:
+        db.rollback()
+        if  "UNIQUE constraint failed: tickets.folio" in str(e) :
+            raise HTTPException(status_code=400, detail="ticket already registered.")
+        print(f"error {str(e)}")
+        raise HTTPException(status_code=400, detail=f"Database error: {str(e)}")
+    
+    response = TicketResponse(
+        id = new_ticket.id,
+        folio=new_ticket.folio,
+        total=new_ticket.total,
+        received_phone=new_ticket.phone
+    )
+
+    print(response)
+
+    return response
+
