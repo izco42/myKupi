@@ -32,7 +32,7 @@
   onDestroy(() => {
     window.removeEventListener("keydown", handleTabKeydown);
   });
-  export let panelScale = 1.3; //tamaño del panel
+  export let panelScale = 2; //tamaño del panel
 
   // Variables y función para el formulario de canje
   let code = "";
@@ -147,11 +147,11 @@
   duration={3000}
 />
 
-
 <style>
 .coupons-grid {
+  margin-left: 250px;
   display: grid;
-  grid-template-columns: 1fr 2fr;
+  grid-template-columns: 1fr 4fr;
   grid-template-rows: 100vh;
   min-height: 100vh;
   width: 100vw;
@@ -163,7 +163,7 @@
   height: 100vh;
   padding: 2rem 1rem;
   gap: 2rem;
-  max-width: 520px;
+  min-width: 650px;
 }
 .cheatsheet-box {
   flex: 0 0 auto;
@@ -175,6 +175,7 @@
   justify-content: flex-start;
 }
 .right-col {
+  max-width: 80%;
   height: 100vh;
   padding: 2rem 1rem;
   display: flex;

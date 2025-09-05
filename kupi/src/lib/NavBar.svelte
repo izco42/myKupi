@@ -5,7 +5,7 @@
 <script lang="ts">
   import { onMount, onDestroy } from "svelte";
   import { location, push } from "svelte-spa-router";
-  export let navScale = 1.5;
+  export let navScale = 1;
   import User from "../assets/User.svelte";
   import Ticket from "../assets/Ticket.svelte";
   import Coupon from "../assets/Coupon.svelte";
@@ -83,7 +83,7 @@
 <style>
   .navbar-box {
     position: fixed;
-    left: 5rem;
+    left: 1rem;
     top: 50%;
     transform: translateY(-50%);
     margin-left: 1rem;
