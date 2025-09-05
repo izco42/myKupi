@@ -36,7 +36,7 @@
 >
   {#snippet content()}
     <header class="flex justify-between items-center mb-8">
-      <h2 class="h2 text-black-800">-- Confirmar cancelación de ticket --</h2>
+      <h2 class="h2 text-black-800">-- Cancelar ticket --</h2>
     </header>
     <article>
       {#if ticket}

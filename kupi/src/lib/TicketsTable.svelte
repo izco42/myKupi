@@ -1,4 +1,3 @@
-
 <script lang="ts">
 import { Pagination } from '@skeletonlabs/skeleton-svelte';
 import IconArrowLeft from '@lucide/svelte/icons/arrow-left';
