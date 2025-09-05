@@ -30,3 +30,26 @@ def create_ticket(phone: str, folio: str, total: float, db: Session):
     db.refresh(ticket)
     return ticket
 
+def delete_ticket(phone: str , folio: str, db: Session):
+    ticket = db.query(Ticket).filter(Ticket.phone == phone, Ticket.folio == folio).first()
+    if not ticket:
+        raise ValueError("Ticket not found.")
+    db.delete(ticket)
+    db.commit()
+    return True
+
+def get_all_tickets(db: Session):
+    try:
+        tickets = db.query(Ticket).all()
+        return tickets
+    except Exception as e:
+        raise ValueError(f"Database error: {str(e)}")
+    
+def get_ticket(phone: str, folio: str,db: Session):
+    try:
+        ticket = db.query(Ticket).filter(Ticket.phone == phone, Ticket.folio == folio).first()
+        if not ticket:
+            raise ValueError("Ticket not found.")
+        return ticket
+    except Exception as e:
+        raise ValueError(f"Database error: {str(e)}")
