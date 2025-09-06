@@ -18,6 +18,7 @@ def init_db():
     from models.ticket import Ticket
     from models.metrics import ClusterMetrics
     from models.coupon import Coupon
+    from models.revenue import RevenueMetric
     
     Base.metadata.create_all(bind=engine)
 

@@ -40,7 +40,7 @@ function slicedUsers() {
     <div class="text-center text-red-600 py-8">{error}</div>
   {:else}
     <!-- Table -->
-    <div class="table-wrap" style="max-height: 420px; overflow-y: auto;">
+    <div class="table-wrap" style="height: 840px; overflow-y: auto;">
       <table class="table table-fixed caption-bottom">
         <thead>
           <tr>

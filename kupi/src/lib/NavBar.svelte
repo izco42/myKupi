@@ -9,12 +9,13 @@
   import User from "../assets/User.svelte";
   import Ticket from "../assets/Ticket.svelte";
   import Coupon from "../assets/Coupon.svelte";
+  import ChartPie from "../assets/ChartPie.svelte";
 
   // Svelte tiene una sintaxis reactiva con el prefijo $:
   // Esto significa que cada vez que cambie $location, la variable 'current' se actualizará automáticamente.
   $: current = $location;
 
-  // Listener global para teclas F1, F2, F3
+  // Listener global para teclas F1, F2, F3, F10
   function handleKeydown(e: KeyboardEvent) {
     if (e.key === "F1") {
       e.preventDefault();
@@ -25,7 +26,10 @@
     } else if (e.key === "F3") {
       e.preventDefault();
       push("/clientes");
-    } // agregar más atajos según sea necesario
+    } else if (e.key === "F10") {
+      e.preventDefault();
+      push("/metrics");
+    }
   }
 
   onMount(() => {
@@ -77,14 +81,24 @@
   </button>
 
 
-  <!-- agregar más botones segun sea necesario -->
+  <button
+    type="button"
+    class="btn grid grid-cols-[1fr_auto] items-center w-full {current === '/metrics' ? 'bg-secondary-500 text-white' : 'hover:preset-tonal'}"
+    on:click={() => push("/metrics")}
+  >
+    <div class="flex items-center min-w-[110px]">
+      <ChartPie className={`w-5 h-5 mr-2 ${current === "/metrics" ? "text-white" : ""}`} />
+      Métricas
+    </div>
+  <span class="ml-2 px-2 py-1 rounded text-xs font-mono bg-gray-200 text-gray-700 {current === '/metrics' ? 'bg-secondary-700 text-white' : ''}">F10</span>
+  </button>
 </nav>
 
 <style>
   .navbar-box {
     position: fixed;
     left: 1rem;
-    top: 50%;
+    top: 45%;
     transform: translateY(-50%);
     margin-left: 1rem;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);

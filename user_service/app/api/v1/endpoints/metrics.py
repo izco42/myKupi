@@ -1,4 +1,4 @@
-from services.metrics import get_customer_metrics , save_cluster_metrics , delete_all_cluster_metrics
+from services.metrics import get_customer_metrics , save_cluster_metrics , delete_all_cluster_metrics , get_all_cluster_metrics
 from services.coupon import create_coupon, invalidate_all_coupons , send_coupon_via_telegram , delete_invalid_coupons
 from schemas.metrics import MetricsPayload
 from fastapi import APIRouter, HTTPException, Depends
@@ -43,11 +43,11 @@ async def post_metrics(payload: MetricsPayload , db: Session = Depends(get_db)):
         raise HTTPException(status_code=500, detail=f"Error invalidating existing coupons: {str(e)}")
     
 
-    #borramos los cupones invalidos
-    try:
-        delete_invalid_coupons(db)
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error deleting invalid coupons: {str(e)}")
+    # #borramos los cupones invalidos
+    # try:
+    #     delete_invalid_coupons(db)
+    # except Exception as e:
+    #     raise HTTPException(status_code=500, detail=f"Error deleting invalid coupons: {str(e)}")
 
     #creamos los nuevos cupones
     try:
@@ -64,6 +64,18 @@ async def post_metrics(payload: MetricsPayload , db: Session = Depends(get_db)):
     return {"status": "success", "message": "Payload received and processed."}
 
 
+
+@router.get("/metrics/cluster")
+async def get_cluster_metrics(db: Session = Depends(get_db)):
+    """
+    Endpoint to get all cluster metrics.
+    Returns a list of all cluster metrics records.
+    """
+    try:
+        records = get_all_cluster_metrics(db)
+        return records
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error retrieving cluster metrics: {str(e)}")
 
 
 

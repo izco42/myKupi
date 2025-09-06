@@ -4,6 +4,13 @@ from datetime import datetime, timedelta, timezone
 def get_customer_metrics(db: Session, days: int = 30):
     """
     Devuelve un diccionario con las métricas recency, fN, mN, tN para cada cliente activo.
+    Este calcula en una ventana de 'days' días , la cantidad de compras (fN), el monto total gastado (mN)
+    y el ticket promedio (tN). Recency es la cantidad de días desde la última compra.
+    1. Recency: Días desde la última compra.
+    2. fN: Número de compras en los últimos 'days' días.
+    3. mN: Monto total gastado en los últimos 'days' días.
+    4. tN: Ticket promedio (mN/fN) en los últimos 'days' días.
+    Solo se consideran clientes activos (is_active=True).
     """
     from models.user import User
     from models.ticket import Ticket
@@ -90,4 +97,11 @@ def delete_all_cluster_metrics(db: Session):
         db.rollback()
         print(f"Error deleting cluster metrics: {e}")
 
-
+def get_all_cluster_metrics(db: Session):
+    from models.metrics import ClusterMetrics
+    try:
+        records = db.query(ClusterMetrics).all()
+        return records
+    except Exception as e:
+        raise ValueError(f"Database error: {str(e)}")
+    
