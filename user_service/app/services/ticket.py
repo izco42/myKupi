@@ -19,19 +19,21 @@ def parse_ticket_text(text):
             break
     return result
 
-def create_ticket(phone: str, folio: str, total: float, db: Session):
-    print(f"Creating ticket for phone: {phone}, folio: {folio}, total: {total}")
-    user = db.query(User).filter(User.phone == phone).first()
+
+def create_ticket(customer_code: str, folio: str, total: float, db: Session):
+    print(f"Creating ticket for customer_code: {customer_code}, folio: {folio}, total: {total}")
+    user = db.query(User).filter(User.customer_code == customer_code).first()
     if not user:
         raise ValueError("User not registered.")
-    ticket = Ticket(phone=phone, folio=folio, total=total)
+    ticket = Ticket(customer_code=customer_code, folio=folio, total=total)
     db.add(ticket)
     db.commit()
     db.refresh(ticket)
     return ticket
 
-def delete_ticket(phone: str , folio: str, db: Session):
-    ticket = db.query(Ticket).filter(Ticket.phone == phone, Ticket.folio == folio).first()
+
+def delete_ticket(customer_code: str , folio: str, db: Session):
+    ticket = db.query(Ticket).filter(Ticket.customer_code == customer_code, Ticket.folio == folio).first()
     if not ticket:
         raise ValueError("Ticket not found.")
     db.delete(ticket)
@@ -45,9 +47,10 @@ def get_all_tickets(db: Session):
     except Exception as e:
         raise ValueError(f"Database error: {str(e)}")
     
-def get_ticket(phone: str, folio: str,db: Session):
+
+def get_ticket(customer_code: str, folio: str,db: Session):
     try:
-        ticket = db.query(Ticket).filter(Ticket.phone == phone, Ticket.folio == folio).first()
+        ticket = db.query(Ticket).filter(Ticket.customer_code == customer_code, Ticket.folio == folio).first()
         if not ticket:
             raise ValueError("Ticket not found.")
         return ticket

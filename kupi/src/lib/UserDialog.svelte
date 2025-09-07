@@ -43,8 +43,8 @@
       {#if user}
         <div class="flex flex-col gap-4">
           <div class="flex flex-col">
-            <span class="text-xs text-gray-500 font-mono mb-1">Teléfono</span>
-            <span class="bg-gray-100 text-gray-900 px-4 py-2 rounded font-mono tracking-wide text-lg shadow w-full">{user.received_phone}</span>
+            <span class="text-xs text-gray-500 font-mono mb-1">Código cliente</span>
+            <span class="bg-gray-100 text-gray-900 px-4 py-2 rounded font-mono tracking-wide text-lg shadow w-full">{user.customer_code}</span>
           </div>
           <div class="flex flex-col">
             <span class="text-xs text-gray-500 font-mono mb-1">Nombre completo</span>

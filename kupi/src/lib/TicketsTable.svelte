@@ -40,14 +40,14 @@ function slicedTickets() {
     <div class="text-center text-red-600 py-8">{error}</div>
   {:else}
     <!-- Table -->
-    <div class="table-wrap" style="height: 840px; overflow-y: auto;">
+    <div class="table-wrap" style="height: 640px; overflow-y: auto;">
       <table class="table table-fixed caption-bottom">
         <thead>
           <tr>
             <th>ID</th>
             <th>Folio</th>
             <th>Total</th>
-            <th>Teléfono</th>
+            <th>Código cliente</th>
             <th>Creado en</th>
           </tr>
         </thead>
@@ -57,7 +57,7 @@ function slicedTickets() {
               <td>{t.id}</td>
               <td>{t.folio}</td>
               <td>${t.total.toFixed(2)}</td>
-              <td>{t.phone}</td>
+              <td>{t.customer_code}</td>
               <td>{t.created_at ? t.created_at.slice(0,10) : '-'}</td>
             </tr>
           {/each}

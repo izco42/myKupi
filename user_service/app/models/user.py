@@ -4,7 +4,7 @@ from core.db import Base
 
 class User(Base):
     __tablename__ = "users"
-    phone = Column(String(10), primary_key=True, index=True)
+    customer_code = Column(String(5), primary_key=True, index=True)
     full_name = Column(String, nullable=False)
     is_active = Column(Boolean, default=True)
     created_at = Column(DateTime, nullable=False, default=lambda: datetime.now(timezone.utc))

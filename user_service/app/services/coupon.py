@@ -29,25 +29,24 @@ def create_coupon(db: Session, coupon_data: dict):
 
     exp_d = datetime.now(timezone.utc).date() + timedelta(days=expiration_days)
 
+
     for user in users:
-        phone = user["user_id"]
+        customer_code = user["user_id"]
         cluster = user["cluster"]
         cluster_t30_mean = cluster_t30_means.get(cluster, 0.0)
 
         print(f"exp_d: {exp_d}")
         for _ in range(number_of_coupons):
-
             coupon = Coupon(
-            code = uuid.uuid4().hex[:6],  
-            phone=phone,
-            expiration_date=exp_d,
-            percentage_off=percentage_off,
-            is_valid=True,
-            incentive_percentage=incentive_percentage,
-            amount =cluster_t30_mean * (1 + incentive_percentage)
+                code = uuid.uuid4().hex[:6],  
+                customer_code=customer_code,
+                expiration_date=exp_d,
+                percentage_off=percentage_off,
+                is_valid=True,
+                incentive_percentage=incentive_percentage,
+                amount =cluster_t30_mean * (1 + incentive_percentage)
             )
-
-            print(f"Creating coupon: {coupon.code} for phone: {phone} with amount: {coupon.amount}")
+            print(f"Creating coupon: {coupon.code} for customer_code: {customer_code} with amount: {coupon.amount}")
             db.add(coupon)
 
     db.commit()
@@ -76,12 +75,13 @@ def send_coupon_via_telegram(db: Session):
         print("No se encontró TELEGRAM_BOT_TOKEN en las variables de entorno.")
         return
     # Recupera todos los cupones válidos y no usados
+
     coupons = db.query(Coupon).filter(Coupon.is_valid == True, Coupon.used_at == None).all()
     for coupon in coupons:
-        # Busca el usuario por teléfono
-        user = db.query(User).filter(User.phone == coupon.phone).first()
+        # Busca el usuario por customer_code
+        user = db.query(User).filter(User.customer_code == coupon.customer_code).first()
         if not user or not user.telegram_id:
-            print(f"Usuario con teléfono {coupon.phone} no tiene telegram_id registrado.")
+            print(f"Usuario con código {coupon.customer_code} no tiene telegram_id registrado.")
             continue
 
         message = (
@@ -117,11 +117,11 @@ def send_coupon_via_telegram(db: Session):
         try:
             response = requests.post(photo_url, data=photo_payload, files=files, timeout=5)
             if response.status_code == 200:
-                print(f"Mensaje y QR enviados a {user.full_name} ({user.phone})")
+                print(f"Mensaje y QR enviados a {user.full_name} ({user.customer_code})")
             else:
-                print(f"Error enviando QR a {user.phone}: {response.text}")
+                print(f"Error enviando QR a {user.customer_code}: {response.text}")
         except Exception as e:
-            print(f"Excepción enviando QR a {user.phone}: {e}")
+            print(f"Excepción enviando QR a {user.customer_code}: {e}")
 
 def redeem_coupon(db: Session, code: str):
     coupon = db.query(Coupon).filter(Coupon.code == code).first()

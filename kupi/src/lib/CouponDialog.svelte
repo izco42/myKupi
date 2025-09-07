@@ -46,8 +46,8 @@
             <span class="bg-gray-100 text-gray-900 px-4 py-2 rounded font-mono tracking-wide text-lg shadow w-full">{coupon.code}</span>
           </div>
           <div class="flex flex-col">
-            <span class="text-xs text-gray-500 font-mono mb-1">Teléfono</span>
-            <span class="bg-gray-100 text-gray-900 px-4 py-2 rounded font-mono tracking-wide text-lg shadow w-full">{coupon.phone}</span>
+            <span class="text-xs text-gray-500 font-mono mb-1">Código de cliente</span>
+            <span class="bg-gray-100 text-gray-900 px-4 py-2 rounded font-mono tracking-wide text-lg shadow w-full">{coupon.customer_code}</span>
           </div>
           <div class="flex flex-col">
             <span class="text-xs text-gray-500 font-mono mb-1">Expira</span>

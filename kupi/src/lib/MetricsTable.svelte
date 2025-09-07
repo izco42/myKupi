@@ -45,7 +45,7 @@ function slicedMetrics() {
         <thead>
           <tr>
             <th>ID</th>
-            <th>Teléfono</th>
+            <th>Código cliente</th>
             <th>Cluster</th>
             <th>Cluster T30 Mean</th>
             <th># Cupones</th>
@@ -58,7 +58,7 @@ function slicedMetrics() {
           {#each slicedMetrics() as m}
             <tr>
               <td>{m.id}</td>
-              <td>{m.phone}</td>
+              <td>{m.customer_code}</td>
               <td>{m.cluster}</td>
               <td>{typeof m.cluster_t30_mean === 'number' ? m.cluster_t30_mean.toFixed(2) : m.cluster_t30_mean}</td>
               <td>{m.number_of_coupons}</td>

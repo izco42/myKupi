@@ -1,8 +1,11 @@
 from pydantic import BaseModel
 
+class GetUserByTelegramIdRequest(BaseModel):
+    telegram_id: str
+
 class UserResponse(BaseModel):
-    received_phone: str
+    customer_code: str
     full_name: str
 
 class GetUserRequest(BaseModel):
-    phone: str
+    customer_code: str

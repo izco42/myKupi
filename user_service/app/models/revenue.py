@@ -6,7 +6,7 @@ class RevenueMetric(Base):
     __tablename__ = "revenue_metrics"
 
     id = Column(Integer, primary_key=True, index=True)
-    phone = Column(String(10), ForeignKey("users.phone"), nullable=False)
+    customer_code = Column(String(5), ForeignKey("users.customer_code"), nullable=False)
 
     cluster = Column(Integer, nullable=False)
     ticket_base_promedio = Column(Float, nullable=False)

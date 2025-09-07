@@ -48,7 +48,7 @@
         <thead>
           <tr>
             <th>ID</th>
-            <th>Teléfono</th>
+            <th>Código cliente</th>
             <th>Cluster</th>
             <th>Ticket Base Promedio</th>
             <th>Gasto Real</th>
@@ -62,7 +62,7 @@
           {#each slicedRevenue() as r}
             <tr>
               <td>{r.id}</td>
-              <td>{r.phone}</td>
+              <td>{r.customer_code}</td>
               <td>{r.cluster}</td>
               <td
                 >{typeof r.ticket_base_promedio === "number"

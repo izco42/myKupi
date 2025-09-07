@@ -6,7 +6,7 @@ class Coupon(Base):
     __tablename__ = "coupons"
     id = Column(Integer, primary_key=True, index=True)
     code = Column(String, unique=True, nullable=False)
-    phone = Column(String(10), nullable=False)
+    customer_code = Column(String(5), nullable=False)
     expiration_date = Column(Date, nullable=False)
     percentage_off = Column(Float, nullable=False)
     is_valid = Column(Boolean, default=True, nullable=False)

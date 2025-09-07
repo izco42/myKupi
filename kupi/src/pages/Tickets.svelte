@@ -38,7 +38,7 @@
   // Variables y función para el formulario de registro
   let folio = "";
   let total: number | "" = "";
-  let phone = "";
+  let customer_code = "";
 
   let registerMessage = "";
   let registerError = "";
@@ -60,7 +60,7 @@
     await tick();
     try {
       // Mostramos diálogo de confirmación con los datos ingresados
-      dialogTicket = { folio, total, phone };
+  dialogTicket = { folio, total, customer_code };
       dialogAction = 'register';
       dialogOpen = true;
     } catch (err) {
@@ -85,8 +85,8 @@
     await tick();
     try {
       // Consultamos el ticket antes de mostrar el diálogo
-      const ticket = await getTicket(phone, folio);
-      dialogTicket = ticket;
+  const ticket = await getTicket(customer_code, folio);
+  dialogTicket = ticket;
       dialogAction = 'cancel';
       dialogOpen = true;
     } catch (err) {
@@ -107,12 +107,12 @@
     try {
       let result;
       if (dialogAction === 'register') {
-        result = await createTicket(folio, Number(total), phone);
+  result = await createTicket(folio, Number(total), customer_code);
         registerMessage = result.message || "Ticket registrado correctamente.";
         snackbarText = registerMessage;
         snackbarColor = "var(--color-success-600, #16a34a)";
       } else {
-        result = await deleteTicket(phone, folio);
+  result = await deleteTicket(customer_code, folio);
         cancelMessage = result.message || "Ticket cancelado correctamente.";
         snackbarText = cancelMessage;
         snackbarColor = "var(--color-success-600, #16a34a)";
@@ -120,7 +120,7 @@
       snackbarShow = true;
       folio = "";
       total = "";
-      phone = "";
+  customer_code = "";
     } catch (err) {
       const errorMsg = (typeof err === "object" && err !== null && "detail" in err)
         ? (err as any).detail
@@ -281,13 +281,13 @@
             />
           </div>
           <div class="w-full flex flex-col gap-2">
-            <label for="phone" class="text-lg font-semibold text-neutral-700"
-              >Teléfono</label
+            <label for="customer_code" class="text-lg font-semibold text-neutral-700"
+              >Código de cliente</label
             >
             <input
-              id="phone"
+              id="customer_code"
               type="text"
-              bind:value={phone}
+              bind:value={customer_code}
               required
               class="border border-neutral-400 rounded px-4 py-2 text-lg bg-white focus:outline-none focus:border-neutral-700"
             />
@@ -323,13 +323,13 @@
             />
           </div>
           <div class="w-full flex flex-col gap-2">
-            <label for="phone" class="text-lg font-semibold text-neutral-700"
-              >Teléfono</label
+            <label for="customer_code" class="text-lg font-semibold text-neutral-700"
+              >Código de cliente</label
             >
             <input
-              id="phone"
+              id="customer_code"
               type="text"
-              bind:value={phone}
+              bind:value={customer_code}
               required
               class="border border-neutral-400 rounded px-4 py-2 text-lg bg-white focus:outline-none focus:border-neutral-700"
             />

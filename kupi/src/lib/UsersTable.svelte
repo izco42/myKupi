@@ -40,11 +40,11 @@ function slicedUsers() {
     <div class="text-center text-red-600 py-8">{error}</div>
   {:else}
     <!-- Table -->
-    <div class="table-wrap" style="height: 840px; overflow-y: auto;">
+    <div class="table-wrap" style="height: 640px; overflow-y: auto;">
       <table class="table table-fixed caption-bottom">
         <thead>
           <tr>
-            <th>Teléfono</th>
+            <th>Código cliente</th>
             <th>Nombre</th>
             <th>Activo</th>
             <th>Creado en</th>
@@ -54,7 +54,7 @@ function slicedUsers() {
         <tbody class="[&>tr]:hover:preset-tonal-primary">
           {#each slicedUsers() as u}
             <tr>
-              <td>{u.phone}</td>
+              <td>{u.customer_code}</td>
               <td>{u.full_name}</td>
               <td>{u.is_active ? 'Sí' : 'No'}</td>
               <td>{u.created_at ? u.created_at.slice(0,10) : '-'}</td>

@@ -8,5 +8,5 @@ class Ticket(Base):
     id = Column(Integer, primary_key=True, index=True)
     folio = Column(String, nullable=False, unique=True)
     total = Column(Float, nullable=False)
-    phone = Column(String(10), ForeignKey("users.phone"), nullable=False)
+    customer_code = Column(String(5), ForeignKey("users.customer_code"), nullable=False)
     created_at = Column(DateTime, nullable=False, default=lambda: datetime.now(timezone.utc))

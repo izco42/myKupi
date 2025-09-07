@@ -10,11 +10,10 @@ import io
 router = APIRouter()
 
 @router.post("/ticket", response_model=TicketResponse)
-async def ticket(phone: str = Form(...), ticket: UploadFile = File(...), db: Session = Depends(get_db)):
-    phone_clean = phone.strip()
-    if not phone_clean.isdigit() or len(phone_clean) != 10:
-        raise HTTPException(status_code=400, detail="Phone number must be exactly 10 digits, no spaces or other characters.")
-    
+async def ticket(customer_code: str = Form(...), ticket: UploadFile = File(...), db: Session = Depends(get_db)):
+    code_clean = customer_code.strip()
+    if not code_clean:
+        raise HTTPException(status_code=400, detail="Customer code is required.")
     try:
         contents = await ticket.read()
     except Exception as e:
@@ -26,86 +25,76 @@ async def ticket(phone: str = Form(...), ticket: UploadFile = File(...), db: Ses
         extracted_text = f"Error during image processing: {str(e)}"
     parsed = parse_ticket_text(extracted_text) if extracted_text and not extracted_text.startswith("Error") else None
 
-
     folio_invalid = (not parsed or 'folio' not in parsed or not parsed['folio'] or not str(parsed['folio']).strip())
     total_invalid = (not parsed or 'total' not in parsed or parsed['total'] is None or str(parsed['total']).strip() == '')
     if folio_invalid or total_invalid:
         raise HTTPException(status_code=400, detail="It was not possible to read the folio or the total amount. Please resend the ticket.")
-    
     try:
-        new_ticket = create_ticket(phone_clean, parsed['folio'], parsed['total'], db)
+        new_ticket = create_ticket(code_clean, parsed['folio'], parsed['total'], db)
     except Exception as e:
         db.rollback()
         if  "UNIQUE constraint failed: tickets.folio" in str(e) :
             raise HTTPException(status_code=400, detail="ticket already registered.")
         print(f"error {str(e)}")
         raise HTTPException(status_code=400, detail=f"Database error: {str(e)}")
-    
     response = TicketResponse(
         id = new_ticket.id,
         folio=new_ticket.folio,
         total=new_ticket.total,
-        received_phone=new_ticket.phone
+        customer_code=new_ticket.customer_code
     )
-
     print(response)
-
     return response
+
 
 @router.post("/ticket/manual", response_model=TicketResponse)
 async def ticket_manual(data: TicketManualRequest, db: Session = Depends(get_db)):
-    phone_clean = data.phone.strip()
-    if not phone_clean.isdigit() or len(phone_clean) != 10:
-        raise HTTPException(status_code=400, detail="Phone number must be exactly 10 digits, no spaces or other characters.")
-    
+    code_clean = data.customer_code.strip()
+    if not code_clean:
+        raise HTTPException(status_code=400, detail="Customer code is required.")
     folio_clean = data.folio.strip()
     if not folio_clean:
         raise HTTPException(status_code=400, detail="Folio cannot be empty.")
-    
     if data.total is None or data.total <= 0:
         raise HTTPException(status_code=400, detail="Total amount must be a positive number.")
-    
     try:
-        new_ticket = create_ticket(phone_clean, folio_clean, data.total, db)
+        new_ticket = create_ticket(code_clean, folio_clean, data.total, db)
     except Exception as e:
         db.rollback()
         if "UNIQUE constraint failed: tickets.folio" in str(e):
             raise HTTPException(status_code=400, detail="ticket already registered.")
         print(f"error {str(e)}")
         raise HTTPException(status_code=400, detail=f"Database error: {str(e)}")
-    
     response = TicketResponse(
         id=new_ticket.id,
         folio=new_ticket.folio,
         total=new_ticket.total,
-        received_phone=new_ticket.phone
+        customer_code=new_ticket.customer_code
     )
     print(response)
     return response
 
+
 @router.delete("/ticket", response_model=dict)
 async def ticket_delete(
-    phone: str = Query(...),
+    customer_code: str = Query(...),
     folio: str = Query(...),
     db: Session = Depends(get_db)
 ):
-    phone_clean = phone.strip()
-    if not phone_clean.isdigit() or len(phone_clean) != 10:
-        raise HTTPException(status_code=400, detail="Phone number must be exactly 10 digits, no spaces or other characters.")
-    
+    code_clean = customer_code.strip()
+    if not code_clean:
+        raise HTTPException(status_code=400, detail="Customer code is required.")
     folio_clean = folio.strip()
     if not folio_clean:
         raise HTTPException(status_code=400, detail="Folio cannot be empty.")
-    
     try:
-        delete_ticket(phone_clean, folio_clean, db)
+        delete_ticket(code_clean, folio_clean, db)
     except Exception as e:
         db.rollback()
         if "Ticket not found." in str(e):
             raise HTTPException(status_code=404, detail="Ticket not found.")
         print(f"error {str(e)}")
         raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")
-    
     return {"detail": "Ticket deleted successfully."}
 
 @router.get("/tickets")
@@ -116,18 +105,17 @@ async def tickets_get(db: Session = Depends(get_db)):
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")
     
+
 @router.post("/ticket-q")
 async def ticket_get(data: Ticket, db: Session = Depends(get_db)):
-    phone_clean = data.phone.strip()
-    if not phone_clean.isdigit() or len(phone_clean) != 10:
-        raise HTTPException(status_code=400, detail="Phone number must be exactly 10 digits, no spaces or other characters.")
-    
+    code_clean = data.customer_code.strip()
+    if not code_clean:
+        raise HTTPException(status_code=400, detail="Customer code is required.")
     folio_clean = data.folio.strip()
     if not folio_clean:
         raise HTTPException(status_code=400, detail="Folio cannot be empty.")
-    
     try:
-        ticket = get_ticket(phone_clean, folio_clean,db)
+        ticket = get_ticket(code_clean, folio_clean,db)
         return ticket
     except Exception as e:
         if  "Ticket not found." in str(e) :

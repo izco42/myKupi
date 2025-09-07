@@ -22,11 +22,11 @@ def get_customer_metrics(db: Session, days: int = 30):
     for user in users:
         # Tickets en la ventana
         tickets = db.query(Ticket).filter(
-            Ticket.phone == user.phone,
+            Ticket.customer_code == user.customer_code,
             Ticket.created_at >= window_start
         ).all()
         # Última compra (recency)
-        last_ticket = db.query(Ticket).filter(Ticket.phone == user.phone).order_by(Ticket.created_at.desc()).first()
+        last_ticket = db.query(Ticket).filter(Ticket.customer_code == user.customer_code).order_by(Ticket.created_at.desc()).first()
         if last_ticket:
             last_dt = last_ticket.created_at
             if last_dt.tzinfo is None:
@@ -37,13 +37,12 @@ def get_customer_metrics(db: Session, days: int = 30):
         fN = len(tickets)
         mN = sum(t.total for t in tickets)
         tN = mN / fN if fN > 0 else 0
-        result[user.phone] = {
+        result[user.customer_code] = {
             "recency": recency,
             f"f{days}": fN,
             f"m{days}": mN,
             f"t{days}": tN
         }
-        
     return result
 
 """
@@ -70,12 +69,12 @@ def save_cluster_metrics(db: Session, cluster_metrics: dict):
     incentive_percentage = cluster_metrics["incentive_percentage"]
 
     for user in users:
-        phone = user["user_id"]
+        customer_code = user["user_id"]
         cluster = user["cluster"]
         cluster_t30_mean = cluster_t30_means.get(cluster, 0.0)
 
         record = ClusterMetrics(
-            phone=phone,
+            customer_code=customer_code,
             cluster=cluster,
             cluster_t30_mean=cluster_t30_mean,
             number_of_coupons=number_of_coupons,

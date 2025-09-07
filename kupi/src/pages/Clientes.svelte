@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { getUserByPhone, activateUser, deactivateUser } from "../services/users";
+  import { getUserByCustomerCode, activateUser, deactivateUser } from "../services/users";
   import UserDialog from "../lib/UserDialog.svelte";
   import UsersTable from "../lib/UsersTable.svelte";
   import Snackbar from "../lib/Snackbar.svelte";
@@ -34,7 +34,7 @@
   });
 
   // Formulario
-  let phone = "";
+  let customer_code = "";
   let snackbarText = "";
   let snackbarColor = "green";
   let snackbarShow = false;
@@ -49,7 +49,7 @@
     dialogLoading = true;
     await tick();
     try {
-      dialogUser = await getUserByPhone(phone);
+  dialogUser = await getUserByCustomerCode(customer_code);
       dialogAction = 'activate';
       dialogOpen = true;
     } catch (err) {
@@ -66,7 +66,7 @@
     dialogLoading = true;
     await tick();
     try {
-      dialogUser = await getUserByPhone(phone);
+      dialogUser = await getUserByCustomerCode(customer_code);
       dialogAction = 'deactivate';
       dialogOpen = true;
     } catch (err) {
@@ -85,16 +85,16 @@
     try {
       let result;
       if (dialogAction === 'activate') {
-        result = await activateUser(phone);
+  result = await activateUser(customer_code);
         snackbarText = result.message || "Usuario activado correctamente.";
         snackbarColor = "var(--color-success-600, #16a34a)";
       } else {
-        result = await deactivateUser(phone);
+  result = await deactivateUser(customer_code);
         snackbarText = result.message || "Usuario desactivado correctamente.";
         snackbarColor = "var(--color-success-600, #16a34a)";
       }
       snackbarShow = true;
-      phone = "";
+  customer_code = "";
     } catch (err) {
       const errorMsg = (typeof err === "object" && err !== null && "detail" in err)
         ? (err as any).detail
@@ -111,9 +111,9 @@
     dialogAction = 'activate';
   }
 
-  let phoneInputRef: HTMLInputElement | null = null;
-  $: if (selectedTab && phoneInputRef) {
-    phoneInputRef.focus();
+  let codeInputRef: HTMLInputElement | null = null;
+  $: if (selectedTab && codeInputRef) {
+    codeInputRef.focus();
   }
 </script>
 
@@ -227,16 +227,16 @@
           on:submit|preventDefault={handleActivate}
         >
           <div class="w-full flex flex-col gap-2">
-            <label for="phone" class="text-lg font-semibold text-neutral-700"
-              >Teléfono</label
+            <label for="customer_code" class="text-lg font-semibold text-neutral-700"
+              >Código de cliente</label
             >
             <input
-              id="phone"
+              id="customer_code"
               type="text"
-              bind:value={phone}
+              bind:value={customer_code}
               required
               class="border border-neutral-400 rounded px-4 py-2 text-lg bg-white focus:outline-none focus:border-neutral-700"
-              bind:this={phoneInputRef}
+              bind:this={codeInputRef}
               autofocus
             />
           </div>
@@ -257,16 +257,16 @@
           on:submit|preventDefault={handleDeactivate}
         >
           <div class="w-full flex flex-col gap-2">
-            <label for="phone" class="text-lg font-semibold text-neutral-700"
-              >Teléfono</label
+            <label for="customer_code" class="text-lg font-semibold text-neutral-700"
+              >Código de cliente</label
             >
             <input
-              id="phone"
+              id="customer_code"
               type="text"
-              bind:value={phone}
+              bind:value={customer_code}
               required
               class="border border-neutral-400 rounded px-4 py-2 text-lg bg-white focus:outline-none focus:border-neutral-700"
-              bind:this={phoneInputRef}
+              bind:this={codeInputRef}
               autofocus
             />
           </div>

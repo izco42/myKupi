@@ -42,17 +42,17 @@ function slicedCoupons() {
     <div class="text-center text-red-600 py-8">{error}</div>
   {:else}
     <!-- Table -->
-    <div class="table-wrap" style="height:840px; overflow-y: auto;">
+    <div class="table-wrap" style="height:640px; overflow-y: auto;">
       <table class="table table-fixed caption-bottom">
         <thead>
           <tr>
             <th>ID</th>
             <th>Código</th>
-            <th>Teléfono</th>
+            <th>Código cliente</th>
             <th>Expira</th>
             <th>% Desc.</th>
             <th>% Incentivo</th>
-            <th>Monto</th>
+            <th>Alcanzar</th>
             <th>¿Válido?</th>
             <th>Usado en</th>
           </tr>
@@ -62,11 +62,11 @@ function slicedCoupons() {
             <tr>
               <td>{c.id}</td>
               <td>{c.code}</td>
-              <td>{c.phone}</td>
+              <td>{c.customer_code}</td>
               <td>{c.expiration_date ? c.expiration_date.slice(0,10) : '-'}</td>
-              <td>{c.percentage_off}</td>
-              <td>{c.incentive_percentage}</td>
-              <td>{c.amount ?? '-'}</td>
+              <td>{c.percentage_off !== undefined && c.percentage_off !== null ? c.percentage_off.toFixed(2) : '-'}</td>
+              <td>{c.incentive_percentage !== undefined && c.incentive_percentage !== null ? c.incentive_percentage.toFixed(2) : '-'}</td>
+              <td>{c.amount !== undefined && c.amount !== null ? c.amount.toFixed(2) : '-'}</td>
               <td>{c.is_valid ? 'Sí' : 'No'}</td>
               <td class="text-right">{c.used_at ? c.used_at.slice(0,10) : '-'}</td>
             </tr>

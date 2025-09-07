@@ -1,18 +1,21 @@
 from pydantic import BaseModel
 from typing import Optional
 
+
 class TicketResponse(BaseModel):
     id : Optional[int] = None
     folio: str
     total: float
-    received_phone: str 
+    customer_code: str
+
 
 class TicketManualRequest(BaseModel):
-    phone: str
+    customer_code: str
     folio: str
     total: float
 
+
 class Ticket(BaseModel):
-    phone: str
+    customer_code: str
     folio: str
     

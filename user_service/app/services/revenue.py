@@ -23,19 +23,20 @@ def calculate_revenue_metrics(db: Session):
     window_start = now - timedelta(days=expiration_days)
 
     # Usuarios que usaron al menos un cupón en la ventana
-    phones_with_coupons = db.query(Coupon.phone).filter(
+
+    codes_with_coupons = db.query(Coupon.customer_code).filter(
         Coupon.used_at != None,
         Coupon.used_at >= window_start,
         Coupon.used_at <= now
     ).distinct().all()
 
-    phones = [p[0] for p in phones_with_coupons]
+    codes = [c[0] for c in codes_with_coupons]
     results = []
 
-    for phone in phones:
+    for customer_code in codes:
         # Cluster del usuario
         cluster_data = db.query(ClusterMetrics).filter(
-            ClusterMetrics.phone == phone
+            ClusterMetrics.customer_code == customer_code
         ).order_by(ClusterMetrics.id.desc()).first()
         if not cluster_data:
             continue
@@ -44,7 +45,7 @@ def calculate_revenue_metrics(db: Session):
 
         # Tickets reales en la ventana
         tickets = db.query(Ticket).filter(
-            Ticket.phone == phone,
+            Ticket.customer_code == customer_code,
             Ticket.created_at >= window_start,
             Ticket.created_at <= now
         ).all()
@@ -56,7 +57,7 @@ def calculate_revenue_metrics(db: Session):
 
         # Guardar métrica
         metric = RevenueMetric(
-            phone=phone,
+            customer_code=customer_code,
             cluster=cluster_data.cluster,
             ticket_base_promedio=ticket_base_promedio,
             gasto_real=gasto_real,

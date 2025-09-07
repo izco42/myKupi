@@ -1,9 +1,10 @@
 import api from "./axios";
 
 
-export const getUserByPhone = async (phone: string) => {
+
+export const getUserByCustomerCode = async (customer_code: string) => {
   try {
-    const response = await api.post("users/user/get-by-phone", { phone });
+    const response = await api.post("users/user/get-by-code", { customer_code });
     return response.data;
   } catch (error : any) {
     throw error.response?.data || error;
@@ -19,18 +20,19 @@ export const getAllUsers = async () => {
   }
 };
 
-export const deactivateUser = async (phone: string) => {
+
+export const deactivateUser = async (customer_code: string) => {
   try {
-    const response = await api.post("users/user/deactivate", { phone });
+    const response = await api.post("users/user/deactivate", { customer_code });
     return response.data;
   } catch (error : any) {
     throw error.response?.data || error;
   }
 };
 
-export const activateUser = async (phone: string) => {
+export const activateUser = async (customer_code: string) => {
   try {
-    const response = await api.post("users/user/activate", { phone });
+    const response = await api.post("users/user/activate", { customer_code });
     return response.data;
   } catch (error : any) {
     throw error.response?.data || error;

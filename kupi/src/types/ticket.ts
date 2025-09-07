@@ -2,6 +2,6 @@ export interface Ticket {
   id: number;
   folio: string;
   total: number;
-  phone: string;
+  customer_code: string;
   created_at?: string;
 };
