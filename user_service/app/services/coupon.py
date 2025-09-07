@@ -123,8 +123,8 @@ def send_coupon_via_telegram(db: Session):
         except Exception as e:
             print(f"Excepción enviando QR a {user.phone}: {e}")
 
-def redeem_coupon(db: Session, code: str, phone: str):
-    coupon = db.query(Coupon).filter(Coupon.code == code, Coupon.phone == phone).first()
+def redeem_coupon(db: Session, code: str):
+    coupon = db.query(Coupon).filter(Coupon.code == code).first()
     if not coupon:
         raise ValueError("Cupón no encontrado.")
     if not coupon.is_valid:
@@ -140,8 +140,8 @@ def redeem_coupon(db: Session, code: str, phone: str):
         db.rollback()
         raise ValueError(f"Error al utilizar el cupón: {e}")
 
-def undo_redeem_coupon(db: Session, code: str, phone: str):
-    coupon = db.query(Coupon).filter(Coupon.code == code, Coupon.phone == phone).first()
+def undo_redeem_coupon(db: Session, code: str):
+    coupon = db.query(Coupon).filter(Coupon.code == code).first()
     if not coupon:
         raise ValueError("Cupón no encontrado.")
     if coupon.used_at is None:
@@ -158,9 +158,9 @@ def undo_redeem_coupon(db: Session, code: str, phone: str):
         raise ValueError(f"Error al restaurar el cupón: {e}")
 
 
-def get_coupon(db: Session, code: str, phone: str):
+def get_coupon(db: Session, code: str):
     try:
-        coupon = db.query(Coupon).filter(Coupon.code == code, Coupon.phone == phone).first()
+        coupon = db.query(Coupon).filter(Coupon.code == code).first()
         return coupon
     except Exception as e:
         raise ValueError(f"Error al obtener el cupón: {e}")

@@ -1,10 +1,9 @@
 import api from './axios';
 
-export async function redeemCoupon(code: string, phone: string) {
+export async function redeemCoupon(code: string) {
   try {
     const response = await api.post('/coupons/coupon', {
-      code,
-      phone
+      code
     });
     return response.data;
   } catch (error: any) {
@@ -12,11 +11,10 @@ export async function redeemCoupon(code: string, phone: string) {
   }
 }
 
-export async function undoRedeemCoupon(code: string, phone: string) {
+export async function undoRedeemCoupon(code: string) {
   try {
     const response = await api.post('/coupons/coupon/undo', {
-      code,
-      phone
+      code
     });
     return response.data;
   } catch (error: any) {
@@ -24,10 +22,10 @@ export async function undoRedeemCoupon(code: string, phone: string) {
   }
 }
 
-export async function getCoupon(code: string, phone: string) {
+export async function getCoupon(code: string) {
   try {
     const response = await api.get('/coupons/coupon', {
-      params: { code, phone }
+      params: { code }
     });
     return response.data;
   } catch (error: any) {

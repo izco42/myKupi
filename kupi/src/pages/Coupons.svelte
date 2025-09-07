@@ -36,7 +36,6 @@
 
   // Variables y función para el formulario de canje
   let code = "";
-  let phone = "";
 
   let redeemMessage = "";
   let redeemError = "";
@@ -57,7 +56,7 @@
     dialogLoading = true;
     await tick();
     try {
-      const coupon = await getCoupon(code, phone);
+  const coupon = await getCoupon(code);
       dialogCoupon = coupon;
       dialogAction = 'redeem';
       dialogOpen = true;
@@ -84,7 +83,7 @@
     dialogLoading = true;
     await tick();
     try {
-      const coupon = await getCoupon(code, phone);
+  const coupon = await getCoupon(code);
       dialogCoupon = coupon;
       dialogAction = 'undo';
       dialogOpen = true;
@@ -105,19 +104,18 @@
     try {
       let result;
       if (dialogAction === 'redeem') {
-        result = await redeemCoupon(code, phone);
+  result = await redeemCoupon(code);
         redeemMessage = result.message || "Cupón canjeado correctamente.";
         snackbarText = redeemMessage;
         snackbarColor = "var(--color-success-600, #16a34a)";
       } else {
-        result = await undoRedeemCoupon(code, phone);
+  result = await undoRedeemCoupon(code);
         undoRedeemMessage = result.message || "Canje cancelado correctamente.";
         snackbarText = undoRedeemMessage;
         snackbarColor = "var(--color-success-600, #16a34a)";
       }
       snackbarShow = true;
-      code = "";
-      phone = "";
+  code = "";
     } catch (err) {
       const errorMsg = (typeof err === "object" && err !== null && "detail" in err)
         ? (err as any).detail
@@ -263,18 +261,7 @@
               autofocus
             />
           </div>
-          <div class="w-full flex flex-col gap-2">
-            <label for="phone" class="text-lg font-semibold text-neutral-700"
-              >Teléfono</label
-            >
-            <input
-              id="phone"
-              type="text"
-              bind:value={phone}
-              required
-              class="border border-neutral-400 rounded px-4 py-2 text-lg bg-white focus:outline-none focus:border-neutral-700"
-            />
-          </div>
+          <!-- Eliminado campo de teléfono -->
           <button
             type="submit"
             class="mt-4 px-6 py-3 bg-purple-700 text-white rounded-xl text-xl font-bold shadow hover:bg-purple-800 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-purple-400 flex items-center gap-2"
@@ -305,18 +292,7 @@
               autofocus
             />
           </div>
-          <div class="w-full flex flex-col gap-2">
-            <label for="phone" class="text-lg font-semibold text-neutral-700"
-              >Teléfono</label
-            >
-            <input
-              id="phone"
-              type="text"
-              bind:value={phone}
-              required
-              class="border border-neutral-400 rounded px-4 py-2 text-lg bg-white focus:outline-none focus:border-neutral-700"
-            />
-          </div>
+          <!-- Eliminado campo de teléfono -->
           <button
             type="submit"
             class="mt-4 px-6 py-3 bg-yellow-500 text-white rounded-xl text-xl font-bold shadow hover:bg-yellow-600 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-purple-400 flex items-center gap-2"
