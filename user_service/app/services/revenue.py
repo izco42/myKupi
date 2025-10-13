@@ -30,7 +30,9 @@ def calculate_revenue_metrics(db: Session):
         Coupon.used_at <= now
     ).distinct().all()
 
-    codes = [c[0] for c in codes_with_coupons]
+    #codes = [c[0] for c in codes_with_coupons]
+    codes = {c[0] for c in codes_with_coupons}
+
     results = []
 
     for customer_code in codes:
